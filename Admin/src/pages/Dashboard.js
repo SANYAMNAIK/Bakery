@@ -1,3 +1,4 @@
+import { API_BASE_URL, productImageUrl } from '../apiUrl';
 import React, { useEffect } from 'react';
 import { useState } from 'react';
 import ApexCharts from 'apexcharts';
@@ -16,11 +17,11 @@ import pic8 from '../images/products/pic8.jpg';
 import pic9 from '../images/products/pic9.jpg';
 
 function Dashboard() {
-    const url1 = "http://localhost:5000/api/admin/dashboard/delivered";
-    const url2 = "http://localhost:5000/api/admin/dashboard/pending";
-    const url3 = "http://localhost:5000/api/admin/dashboard/out-for-delivery";
-    const url4 = "http://localhost:5000/api/admin/dashboard/new-orders";
-    const url5 = "http://localhost:5000/api/admin/dashboard/low-stock";
+    const url1 = `${API_BASE_URL}/api/admin/dashboard/delivered`;
+    const url2 = `${API_BASE_URL}/api/admin/dashboard/pending`;
+    const url3 = `${API_BASE_URL}/api/admin/dashboard/out-for-delivery`;
+    const url4 = `${API_BASE_URL}/api/admin/dashboard/new-orders`;
+    const url5 = `${API_BASE_URL}/api/admin/dashboard/low-stock`;
     const [deliveredd, setDelivered] = useState(0);
     const [pedingorders, setpendingOrders] = useState(0);
     const [Outfordelivery, setOutfordelivery] = useState(0);
@@ -782,7 +783,7 @@ function Dashboard() {
                                                     <td>
                                                         <Link>
                                                             <a href="#">
-                                                                <img src={product.PImage} className="rounded" width="40"
+                                                                <img src={productImageUrl(product.PImage) || undefined} loading="lazy" className="rounded" width="40"
                                                                     alt="..." />
                                                             </a>
                                                         </Link>

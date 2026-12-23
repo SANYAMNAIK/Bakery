@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, { useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import Header from './../Layout/Header';
@@ -11,7 +12,7 @@ var bnr = require('./../../images/banner/bnr3.jpg');
 const Shoplogin = () => {
 	const [response, setResponse] = useState("");
 	const history = useHistory();
-	const url = "http://localhost:5000/api/user/login";
+	const url = `${API_BASE_URL}/api/user/login`;
 
 	const handleOnSubmit = async (e) => {
 		e.preventDefault();

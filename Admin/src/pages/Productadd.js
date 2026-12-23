@@ -1,13 +1,13 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import { Link, useNavigate } from 'react-router-dom';
 import placeholderImage from '../images/products/pic9.jpg';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Productadd() {
     const navigate = useNavigate();
-    const [image, setImage] = useState(placeholderImage);
+    const [image, setImage] = useState('');
     const [categories, setCategories] = useState([]);
     const [form, setForm] = useState({
         pname: '',
@@ -49,9 +49,17 @@ function Productadd() {
     const handleImage = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
-        const nextImage = await imagebase64(file);
-        setImage(nextImage);
+        if (file.size > 3 * 1024 * 1024 || !file.type.startsWith('image/')) {
+            e.target.value = '';
+            setError('Choose an image no larger than 3 MB.');
+            return;
+        }
+        try {
+            setImage(await imagebase64(file));
+            setError('');
+        } catch {
+            setError('Unable to read the selected image.');
+        }
     };
 
     const handleChange = (e) => {
@@ -192,7 +200,7 @@ function Productadd() {
                                 <strong>Product Preview</strong>
                             </div>
                             <label htmlFor="product-image-upload" className="admin-upload-card">
-                                <img src={image} alt="Product preview" />
+                                <img src={image || placeholderImage} alt="Product preview" />
                                 <span><i className="bi bi-upload"></i> Click to upload image</span>
                             </label>
                             <input id="product-image-upload" type="file" accept="image/*" onChange={handleImage} hidden />

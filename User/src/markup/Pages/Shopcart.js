@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import Header from './../Layout/Header';
@@ -6,14 +7,16 @@ import { getSessionToken } from './Auth';
 import { fetchShopCatalog } from './shopCatalog';
 
 var img = require('./../../images/banner/bnr3.jpg');
-const CART_LIST_URL = "http://localhost:5000/api/user/shop/cart/list";
-const CART_REMOVE_URL = "http://localhost:5000/api/user/shop/cart/remove";
-const PLACE_ORDER_URL = "http://localhost:5000/api/user/orders/place";
+const CART_LIST_URL = `${API_BASE_URL}/api/user/shop/cart/list`;
+const CART_REMOVE_URL = `${API_BASE_URL}/api/user/shop/cart/remove`;
+const PLACE_ORDER_URL = `${API_BASE_URL}/api/user/orders/place`;
 
 function Shopcart() {
 	const history = useHistory();
 	const [response, setResponse] = useState(null);
 	const [quantities, setQuantities] = useState({});
+	const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+	const [orderError, setOrderError] = useState('');
 	const sessiontoken = getSessionToken();
 	const [cart, setcart] = useState([]);
 
@@ -28,6 +31,10 @@ function Shopcart() {
 			body: JSON.stringify({ username: sessiontoken }),
 		});
 		const responseData = await response.json();
+		if (!response.ok || !Array.isArray(responseData)) {
+			setcart([]);
+			return;
+		}
 		setcart(responseData);
 		setQuantities((currentQuantities) => {
 			const nextQuantities = { ...currentQuantities };
@@ -93,30 +100,39 @@ function Shopcart() {
 
 	const orderconfirm = async (e) => {
 		e.preventDefault();
-		if (cartProducts.length === 0) {
+		if (cartProducts.length === 0 || isPlacingOrder) {
 			return;
 		}
 
-		const products = cartProducts.map((product, index) => ({
+		const products = cartProducts.map(product => ({
 			ProductId: product._id,
-			Name: product.Pname,
-			UnitPrice: Number(product.Price) || 0,
 			Quantity: getQuantity(product._id),
-			Index: index
 		}));
 
-		const combine = { ProductsOrdered: products, username: sessiontoken, subtotal: subtotal };
 		const token = localStorage.getItem('token');
 
-		await fetch(PLACE_ORDER_URL, {
-			method: "POST",
-			headers: {
-				'Content-Type': 'application/json',
-				'Authorization': `Bearer ${token}`
-			},
-			body: JSON.stringify(combine),
-		});
-		history.push('/order');
+		setIsPlacingOrder(true);
+		setOrderError('');
+		try {
+			const result = await fetch(PLACE_ORDER_URL, {
+				method: "POST",
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${token}`
+				},
+				body: JSON.stringify({ ProductsOrdered: products }),
+			});
+			if (!result.ok) {
+				const data = await result.json();
+				setOrderError(data.msg || 'Unable to place the order. Please try again.');
+				return;
+			}
+			history.push('/order');
+		} catch {
+			setOrderError('Unable to place the order. Check your connection and try again.');
+		} finally {
+			setIsPlacingOrder(false);
+		}
 	}
 
 	return (
@@ -219,7 +235,10 @@ function Shopcart() {
 										</tbody>
 									</table>
 									<div className="form-group">
-										<button className="btn btnhover" type="Submit" disabled={cartProducts.length === 0}>Proceed to Checkout</button>
+								{orderError && <p className="text-danger" role="alert">{orderError}</p>}
+								<button className="btn btnhover" type="submit" disabled={cartProducts.length === 0 || isPlacingOrder}>
+									{isPlacingOrder ? 'Placing order…' : 'Proceed to Checkout'}
+								</button>
 									</div>
 								</div>
 							</div>

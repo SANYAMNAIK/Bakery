@@ -1,8 +1,8 @@
+import { API_BASE_URL, productImageUrl } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import { Link } from 'react-router-dom';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Productgrid() {
     const [products, setProducts] = useState([]);
@@ -204,7 +204,7 @@ function Productgrid() {
                                         return (
                                             <article className="admin-product-card" key={item._id}>
                                                 <div className="admin-product-media">
-                                                    <img src={item.PImage} alt={item.Pname} />
+                                                    <img src={productImageUrl(item.PImage) || undefined} alt={item.Pname} loading="lazy" />
                                                     <span className={`admin-stock ${stock.className}`}>{stock.label}</span>
                                                 </div>
                                                 <div className="admin-product-info">

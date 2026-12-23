@@ -1,9 +1,9 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { storeSessionToken } from './Auth';
 import logo from "../images/logo.png";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Login() {
     const navigate = useNavigate();

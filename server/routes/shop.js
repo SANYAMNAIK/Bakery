@@ -13,41 +13,14 @@ const express = require('express');
 const router = express.Router();
 const { ObjectId } = require('mongodb');
 const { getAdminDB, getCustomerDB } = require('../db');
-const { requireAuth } = require('../middleware/auth');
-
-const productImagePattern = /^data:(image\/[a-z0-9.+-]+);base64,/i;
+const { requireAuth, requireRole } = require('../middleware/auth');
+const { findProducts, productImagePattern } = require('../productCatalog');
+const customerOnly = [requireAuth, requireRole('user')];
 
 // Keep embedded images out of the menu response while preserving external image URLs.
 router.get('/catalog', async (req, res) => {
     try {
-        const db = getAdminDB();
-        const products = await db.collection('product').aggregate([{
-            $project: {
-                Pname: 1,
-                Price: 1,
-                Categoryid: 1,
-                PImage: {
-                    $let: {
-                        vars: {
-                            image: {
-                                $cond: [{ $eq: [{ $type: '$PImage' }, 'string'] }, '$PImage', ''],
-                            },
-                        },
-                        in: {
-                            $cond: [
-                                { $regexMatch: { input: '$$image', regex: productImagePattern } },
-                                null,
-                                '$$image',
-                            ],
-                        },
-                    },
-                },
-            },
-        }]).toArray();
-        for (const product of products) {
-            if (product.PImage === null) product.PImage = `/api/user/shop/products/${product._id}/image`;
-        }
-        res.json(products);
+        res.json(await findProducts());
     } catch (err) {
         console.error('Shop catalog error:', err);
         res.status(500).json({ msg: 'Server error' });
@@ -85,9 +58,7 @@ router.get('/products/:id/image', async (req, res) => {
 // POST /api/shop/products — public, list all products
 router.post('/products', async (req, res) => {
     try {
-        const db = getAdminDB();
-        const data = await db.collection('product').find({}).toArray();
-        res.json(data);
+        res.json(await findProducts({}, { includeDetails: true }));
     } catch (err) {
         console.error('Shop products error:', err);
         res.status(500).json({ msg: 'Server error' });
@@ -110,9 +81,7 @@ router.post('/categories', async (req, res) => {
 router.post('/filter', async (req, res) => {
     try {
         const { cid } = req.body;
-        const db = getAdminDB();
-        const data = await db.collection('product').find({ Categoryid: cid }).toArray();
-        res.json(data);
+        res.json(await findProducts({ Categoryid: cid }, { includeDetails: true }));
     } catch (err) {
         console.error('Shop filter error:', err);
         res.status(500).json({ msg: 'Server error' });
@@ -120,17 +89,17 @@ router.post('/filter', async (req, res) => {
 });
 
 // POST /api/shop/cart/add — requires auth
-router.post('/cart/add', requireAuth, async (req, res) => {
+router.post('/cart/add', customerOnly, async (req, res) => {
     try {
-        const { _id, username } = req.body;
-        const cartUsername = username || req.user.username;
-        if (!_id || !cartUsername) {
+        const { _id } = req.body;
+        const cartUsername = req.user.username;
+        if (typeof _id !== 'string' || !ObjectId.isValid(_id)) {
             return res.status(400).json({ msg: 'Product and user are required' });
         }
         const db = getCustomerDB();
         await db.collection('cart').updateOne(
-            { ProductId: _id, Username: cartUsername },
-            { $setOnInsert: { ProductId: _id, Username: cartUsername } },
+            { ProductId: _id.toLowerCase(), Username: cartUsername },
+            { $setOnInsert: { ProductId: _id.toLowerCase(), Username: cartUsername } },
             { upsert: true }
         );
         res.json({ msg: 'Updated Successfully' });
@@ -141,10 +110,9 @@ router.post('/cart/add', requireAuth, async (req, res) => {
 });
 
 // POST /api/shop/cart/list — requires auth
-router.post('/cart/list', requireAuth, async (req, res) => {
+router.post('/cart/list', customerOnly, async (req, res) => {
     try {
-        const { username } = req.body;
-        const cartUsername = username || req.user.username;
+        const cartUsername = req.user.username;
         const db = getCustomerDB();
         const data = await db.collection('cart').find({ Username: cartUsername }).toArray();
         res.json(data);
@@ -155,10 +123,13 @@ router.post('/cart/list', requireAuth, async (req, res) => {
 });
 
 // POST /api/shop/cart/remove — requires auth
-router.post('/cart/remove', requireAuth, async (req, res) => {
+router.post('/cart/remove', customerOnly, async (req, res) => {
     try {
-        const { productid, username } = req.body;
-        const cartUsername = username || req.user.username;
+        const { productid } = req.body;
+        const cartUsername = req.user.username;
+        if (typeof productid !== 'string' || !ObjectId.isValid(productid)) {
+            return res.status(400).json({ msg: 'Invalid product ID' });
+        }
         const db = getCustomerDB();
         await db.collection('cart').deleteOne({ ProductId: productid, Username: cartUsername });
         res.json({ msg: 'Deleted Successfully...' });

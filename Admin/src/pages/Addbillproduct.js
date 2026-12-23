@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React from "react";
 import Navbar from "./Navbar";
 import EditableText from './Editabletext';
@@ -10,7 +11,7 @@ import pic10 from '../images/products/pic10.jpg';
 import logo from '../images/logo.png';
 
 function Addbill() {
-    const url="http://localhost:5000/api/admin/orders/bill-add-product";
+    const url=`${API_BASE_URL}/api/admin/orders/bill-add-product`;
 const {key}=useParams();
 const navigate=useNavigate
     const addbillproduct=async(e)=>{

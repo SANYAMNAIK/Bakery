@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import { Link, json } from "react-router-dom";
@@ -16,11 +17,11 @@ function Editcust() {
 
 
     const fileInputRef = useRef(null);
-    const url = "http://localhost:5000/api/admin/customers/view";
-    const url1 = "http://localhost:5000/api/admin/customers/dp-change";
-    const url2 = "http://localhost:5000/api/admin/customers/data-change";
+    const url = `${API_BASE_URL}/api/admin/customers/view`;
+    const url1 = `${API_BASE_URL}/api/admin/customers/dp-change`;
+    const url2 = `${API_BASE_URL}/api/admin/customers/data-change`;
   
-    const url4 = "http://localhost:5000/api/admin/customers/pass-reset";
+    const url4 = `${API_BASE_URL}/api/admin/customers/pass-reset`;
 
 
     const [response, setResponse] = useState(null);

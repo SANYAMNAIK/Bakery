@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import $ from 'jquery';
@@ -23,9 +24,9 @@ import man_avatar1 from '../images/user/man_avatar1.jpg';
 import pic1 from '../images/products/pic5.jpg';
 
 const Customer = () => {
-    const url = "http://localhost:5000/api/admin/customers/list";
-    const url2 = "http://localhost:5000/api/admin/customers/search";
-    const url3 = "http://localhost:5000/api/admin/customers/delete";
+    const url = `${API_BASE_URL}/api/admin/customers/list`;
+    const url2 = `${API_BASE_URL}/api/admin/customers/search`;
+    const url3 = `${API_BASE_URL}/api/admin/customers/delete`;
     const [response, setResponse] = useState(null);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
@@ -350,8 +351,7 @@ const deleteCustomer = async (username) => {
                                 <div className="card">
                                     <div className="card-body text-center">
                                         <div className="avatar avatar-xl mb-3">
-                                            <img src={response.DPImage}
-                                                className="rounded-circle" alt="..." />
+                                            <img src={avtar3} className="rounded-circle" alt="" />
                                         </div>
                                         <div className="mb-4">
                                             <h5 className="mb-1">{response.Fullname}</h5>

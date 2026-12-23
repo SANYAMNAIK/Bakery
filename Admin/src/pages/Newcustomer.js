@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 
 import{ React,useRef,useState} from "react";
 import Navbar from "./Navbar";
@@ -13,7 +14,7 @@ function Newcust() {
     const [img,setImg]=useState(pic9);
 const[response,setResponse]=useState(null);
 const[category,setcategory]=useState(null);
-const url="http://localhost:5000/api/admin/customers/add";
+const url=`${API_BASE_URL}/api/admin/customers/add`;
 
 
 const handleButtonClick = (event) => {
@@ -48,7 +49,6 @@ const handleButtonClick = (event) => {
             ...data,
             image: img 
         };
-        console.log(combinedData);
         const response = await fetch(url, {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import Header from './../Layout/Header';
@@ -77,7 +78,7 @@ const Orders = () => {
         setError('');
 
         try {
-            const response = await fetch("http://localhost:5000/api/user/orders/list", {
+            const response = await fetch(`${API_BASE_URL}/api/user/orders/list`, {
                 method: "POST",
                 headers: {
                     'Content-Type': 'application/json',

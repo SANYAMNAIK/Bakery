@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import EditableText from './Editabletext';
@@ -18,9 +19,9 @@ function Invoicedetails() {
     const [style1, setStyle1] = useState({ border: "none", width: "100%" });
     const [style2, setStyle2] = useState({ border: "none", width: "15%" });
     const [response, setResponse] = useState(null);
-    const url1 = "http://localhost:5000/api/admin/orders/bill-view";
-    const url = "http://localhost:5000/api/admin/orders/bill-update";
-    const url2 = "http://localhost:5000/api/admin/orders/bill-delete-record";
+    const url1 = `${API_BASE_URL}/api/admin/orders/bill-view`;
+    const url = `${API_BASE_URL}/api/admin/orders/bill-update`;
+    const url2 = `${API_BASE_URL}/api/admin/orders/bill-delete-record`;
     const billviewer = async () => {
         const response = await fetch(url1, {
             method: "POST",

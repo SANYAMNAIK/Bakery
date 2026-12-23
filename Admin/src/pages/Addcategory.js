@@ -1,8 +1,8 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import { Link } from 'react-router-dom';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Addcategory() {
     const [categories, setCategories] = useState([]);

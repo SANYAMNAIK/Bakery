@@ -17,43 +17,61 @@ const userProfileRoutes = require('./routes/userProfile');
 const shopRoutes = require('./routes/shop');
 const userOrdersRoutes = require('./routes/userOrders');
 
-const { requireAuth } = require('./middleware/auth');
+const { requireAuth, requireRole } = require('./middleware/auth');
 const morgan = require('morgan');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const adminOnly = [requireAuth, requireRole('admin')];
+const customerOnly = [requireAuth, requireRole('user')];
+const origins = (process.env.CORS_ORIGINS || '').split(',').map(origin => origin.trim()).filter(Boolean);
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
+    origins.push('http://localhost:2000', 'http://localhost:3000');
+}
 
 // Middleware
 app.use(morgan('dev'));
 app.use(cors({
-    origin: ['http://localhost:2000', 'http://localhost:3000'],
+    origin: origins,
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use('/api', async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error('Database connection failed:', error.name);
+        res.status(503).json({ msg: 'Database temporarily unavailable' });
+    }
+});
 
 // --- Admin API Routes ---
 app.use('/api/admin', adminAuthRoutes);
-app.use('/api/admin/profile', requireAuth, adminProfileRoutes);
-app.use('/api/admin/products', requireAuth, productRoutes);
-app.use('/api/admin/categories', requireAuth, categoryRoutes);
-app.use('/api/admin/customers', requireAuth, customerRoutes);
-app.use('/api/admin/orders', requireAuth, orderRoutes);
-app.use('/api/admin/dashboard', requireAuth, dashboardRoutes);
+app.use('/api/admin/profile', adminOnly, adminProfileRoutes);
+app.use('/api/admin/products', adminOnly, productRoutes);
+app.use('/api/admin/categories', adminOnly, categoryRoutes);
+app.use('/api/admin/customers', adminOnly, customerRoutes);
+app.use('/api/admin/orders', adminOnly, orderRoutes);
+app.use('/api/admin/dashboard', adminOnly, dashboardRoutes);
 
 // --- User API Routes ---
 app.use('/api/user', userAuthRoutes);
-app.use('/api/user/profile', requireAuth, userProfileRoutes);
+app.use('/api/user/profile', customerOnly, userProfileRoutes);
 app.use('/api/user/shop', shopRoutes); // Shop has its own internal auth for cart
-app.use('/api/user/orders', requireAuth, userOrdersRoutes);
+app.use('/api/user/orders', customerOnly, userOrdersRoutes);
 
-// Connect to DB and start server
-connectDB().then(() => {
-    app.listen(PORT, () => {
-        console.log(`🚀 Unified Bakery API running on port ${PORT}`);
+module.exports = app;
+
+if (require.main === module && !process.env.VERCEL) {
+    connectDB().then(() => {
+        app.listen(PORT, () => {
+            console.log(`Bakery API running on port ${PORT}`);
+        });
+    }).catch(error => {
+        console.error('Failed to start server:', error.name);
+        process.exitCode = 1;
     });
-}).catch(err => {
-    console.error('Failed to start server:', err);
-    process.exit(1);
-});
+}

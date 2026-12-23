@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, { Component, useState, useEffect } from 'react';
 import { Link, useParams, useHistory } from 'react-router-dom';
 
@@ -11,13 +12,13 @@ var bgimg2 = require('./../../images/background/bg5.jpg');
 function Contact2() {
 	const params = useParams();
 	const history = useHistory();
-	const url1 = "http://localhost:5000/api/user/profile/view";
+	const url1 = `${API_BASE_URL}/api/user/profile/view`;
 	const sessionToken = getSessionToken();
 	const [response, setResponse] = useState(null);
 	const [img, setImg] = useState(null);
 	const [div, setDiv] = useState("hidden");
-	const url = "http://localhost:5000/api/user/profile/edit";
-const url2="http://localhost:5000/api/user/profile/pass-reset";
+	const url = `${API_BASE_URL}/api/user/profile/edit`;
+const url2=`${API_BASE_URL}/api/user/profile/pass-reset`;
 	useEffect(() => {
 		profileviewer();
 	}, []);

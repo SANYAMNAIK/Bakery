@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, {Component, useEffect, useState} from 'react';
 
 import { Link } from 'react-router-dom';
@@ -17,7 +18,7 @@ function Contact(){
 	const history = useHistory();
 	const sessionToken= getSessionToken();
 	const[response,setResponse]=useState(null);
-const url1="http://localhost:5000/api/user/profile/view";  
+const url1=`${API_BASE_URL}/api/user/profile/view`;
 const [img,setImg]=useState(""); 
 	const handleClick = async () => {
         await destroySessionToken();

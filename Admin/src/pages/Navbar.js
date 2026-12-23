@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from 'react';
 import logo from '../images/logo.png';
 import admindp from '../images/user/photo9.jpg'
@@ -5,7 +6,6 @@ import { Link } from 'react-router-dom';
 import { destroySessionToken, getSessionToken } from './Auth';
 import { useNavigate } from 'react-router-dom';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Navbar(props) {
     const navigate = useNavigate();

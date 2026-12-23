@@ -1,15 +1,16 @@
+import { API_BASE_URL, productImageUrl } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import placeholderImage from '../images/products/pic9.jpg';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Productview() {
     const navigate = useNavigate();
     const { key } = useParams();
     const [categories, setCategories] = useState([]);
     const [image, setImage] = useState(placeholderImage);
+    const [newImage, setNewImage] = useState();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState('');
@@ -61,12 +62,13 @@ function Productview() {
         setForm({
             _id: key,
             pname: data.data.Pname || '',
-            price: data.data.Price || '',
+            price: data.data.Price ?? '',
             desc: data.data.Description || '',
-            quantity: data.data.Quantity || '',
+            quantity: data.data.Quantity ?? '',
             category: selectedCategory
         });
-        setImage(data.data.PImage || placeholderImage);
+        setImage(productImageUrl(data.data.PImage) || placeholderImage);
+        setNewImage(undefined);
     };
 
     useEffect(() => {
@@ -94,9 +96,19 @@ function Productview() {
     const handleImage = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
-        const nextImage = await imagebase64(file);
-        setImage(nextImage);
+        if (file.size > 3 * 1024 * 1024 || !file.type.startsWith('image/')) {
+            e.target.value = '';
+            setError('Choose an image no larger than 3 MB.');
+            return;
+        }
+        try {
+            const nextImage = await imagebase64(file);
+            setImage(nextImage);
+            setNewImage(nextImage);
+            setError('');
+        } catch {
+            setError('Unable to read the selected image.');
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -104,7 +116,7 @@ function Productview() {
         setMessage('');
         setError('');
 
-        if (!form.pname.trim() || !form.price || !form.quantity || !form.category) {
+        if (!form.pname.trim() || form.price === '' || form.quantity === '' || !form.category) {
             setError('Please fill product name, price, quantity, and category.');
             return;
         }
@@ -114,7 +126,7 @@ function Productview() {
             const response = await fetch(`${API_BASE_URL}/api/admin/products/update`, {
                 method: "POST",
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ dataObj: form, Image: image }),
+                body: JSON.stringify({ dataObj: form, Image: newImage }),
             });
             const data = await response.json();
 

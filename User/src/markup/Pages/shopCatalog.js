@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { API_BASE_URL } from '../../apiUrl';
 const SHOP_URL = '/api/user/shop';
 
 export async function fetchShopCatalog(signal) {

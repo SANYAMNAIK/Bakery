@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import { Link, useParams } from 'react-router-dom';
@@ -13,8 +14,8 @@ function Orderdetail() {
     const { key } = useParams();
     const [response, setResponse] = useState(null);
     const [response2, setResponse2] = useState(null);
-    const url = "http://localhost:5000/api/admin/orders/view";
-    const url1 = "http://localhost:5000/api/admin/orders/bill-view";
+    const url = `${API_BASE_URL}/api/admin/orders/view`;
+    const url1 = `${API_BASE_URL}/api/admin/orders/bill-view`;
     const orderviewer = async () => {
         const response = await fetch(url, {
             method: "POST",

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 
@@ -14,8 +15,8 @@ function Buyeradd() {
     const { key } = useParams();
     const [response, setResponse] = useState(null);
     const [changer, setchanger] = useState(null);
-    const url = "http://localhost:5000/api/admin/customers/view";
-    const url1 = "http://localhost:5000/api/admin/customers/address-change";
+    const url = `${API_BASE_URL}/api/admin/customers/view`;
+    const url1 = `${API_BASE_URL}/api/admin/customers/address-change`;
     useEffect(() => {
         profileviewer();
     }, []);

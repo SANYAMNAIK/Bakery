@@ -14,6 +14,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const { getCustomerDB } = require('../db');
+const customerSummary = { projection: { Password: 0, DPImage: 0 } };
 
 function escapeRegex(str) {
     return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -46,7 +47,7 @@ router.post('/add', async (req, res) => {
 router.post('/list', async (req, res) => {
     try {
         const db = getCustomerDB();
-        const data = await db.collection('customer').find({}).toArray();
+        const data = await db.collection('customer').find({}, customerSummary).toArray();
         res.json(data);
     } catch (err) {
         console.error('Customer list error:', err);
@@ -59,7 +60,7 @@ router.post('/view', async (req, res) => {
     try {
         const { Key } = req.body;
         const db = getCustomerDB();
-        const data = await db.collection('customer').findOne({ Username: Key });
+        const data = await db.collection('customer').findOne({ Username: Key }, { projection: { Password: 0 } });
         res.json(data);
     } catch (err) {
         console.error('Customer view error:', err);
@@ -79,7 +80,7 @@ router.post('/search', async (req, res) => {
                 { Email: { $regex: `.*${escapeRegex(keyword)}.*`, $options: 'i' } },
                 { Phone: { $regex: `.*${escapeRegex(keyword)}.*`, $options: 'i' } }
             ]
-        }).toArray();
+        }, customerSummary).toArray();
         res.json(data);
     } catch (err) {
         console.error('Customer search error:', err);

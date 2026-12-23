@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from './../Layout/Header';
@@ -6,7 +7,6 @@ import { getSessionToken } from './Auth';
 import { fetchShopCatalog } from './shopCatalog';
 
 var bnr = require('./../../images/banner/bnr3.jpg');
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Shopsidebar() {
 	const [products, setProducts] = useState([]);

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Header from './../Layout/Header';
@@ -7,14 +8,13 @@ var bnr = require('./../../images/banner/bnr1.jpg');
 
 const Shopregister = ()=> {
 
-	const url="http://localhost:5000/api/user/register";  //for customer registration
+	const url=`${API_BASE_URL}/api/user/register`;  //for customer registration
 
 const handleonsubmit=async(e)=>{
 	e.preventDefault();
 	const formData=new FormData(e.target);
 	const objForm=Object.fromEntries(formData.entries());
 	JSON.stringify(objForm);
-	console.log(objForm);
 	
         const response = await fetch(url, {
             method: "POST",

@@ -1,13 +1,14 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { Component, useEffect, useState } from 'react';
 import Navbar from './Navbar';
 import { Link } from 'react-router-dom';
 
 function Orders()  {
 
-  const url="http://localhost:5000/api/admin/orders/list";
-  const url1="http://localhost:5000/api/admin/orders/update-status";
-  const url2="http://localhost:5000/api/admin/orders/filter";
-  const url3="http://localhost:5000/api/admin/orders/search";
+  const url=`${API_BASE_URL}/api/admin/orders/list`;
+  const url1=`${API_BASE_URL}/api/admin/orders/update-status`;
+  const url2=`${API_BASE_URL}/api/admin/orders/filter`;
+  const url3=`${API_BASE_URL}/api/admin/orders/search`;
 const[ response,setResponse]=useState("");
 
 const pagecontentloader= async(e)=>{

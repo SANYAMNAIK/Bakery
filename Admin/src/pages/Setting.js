@@ -1,9 +1,9 @@
+import { API_BASE_URL } from '../apiUrl';
 import React, { useEffect, useRef, useState } from "react";
 import Navbar from "./Navbar";
 import { Link } from "react-router-dom";
 import { getSessionToken, storeSessionToken } from "./Auth";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const emptyProfile = {
     Username: "",

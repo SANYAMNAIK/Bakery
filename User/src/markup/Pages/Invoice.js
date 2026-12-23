@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiUrl';
 import React, { useEffect, useState } from 'react';
 import Header from './../Layout/Header';
 import Footer from './../Layout/Footer';
@@ -13,7 +14,7 @@ function Invoice(props) {
         const fetchOrder = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch("http://localhost:5000/api/user/orders/detail", {
+                const response = await fetch(`${API_BASE_URL}/api/user/orders/detail`, {
                     method: "POST",
                     headers: {
                         'Content-Type': 'application/json',

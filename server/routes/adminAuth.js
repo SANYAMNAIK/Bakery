@@ -5,14 +5,15 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
+const { ObjectId } = require('mongodb');
 const { body, validationResult } = require('express-validator');
 const { getAdminDB } = require('../db');
-const { generateToken } = require('../middleware/auth');
+const { generateToken, requireAuth, requireRole } = require('../middleware/auth');
 
 // POST /api/admin/login
 router.post('/login', [
-    body('username').notEmpty().withMessage('Username is required'),
-    body('password').notEmpty().withMessage('Password is required')
+    body('username').isString().notEmpty().withMessage('Username is required'),
+    body('password').isString().notEmpty().withMessage('Password is required')
 ], async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -42,13 +43,13 @@ router.post('/login', [
 });
 
 // POST /api/admin/renderer — get admin user data
-router.post('/renderer', async (req, res) => {
+router.post('/renderer', requireAuth, requireRole('admin'), async (req, res) => {
     try {
-        const { username } = req.body || {};
         const db = getAdminDB();
-        const data = username
-            ? await db.collection('User').findOne({ Username: username })
-            : await db.collection('User').findOne();
+        const data = await db.collection('User').findOne(
+            { _id: new ObjectId(req.user.id) },
+            { projection: { Password: 0 } }
+        );
 
         if (!data) {
             return res.status(404).json({ msg: 'Admin profile not found' });

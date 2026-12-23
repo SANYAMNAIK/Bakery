@@ -9,6 +9,7 @@
 const express = require('express');
 const router = express.Router();
 const { getAdminDB } = require('../db');
+const { findProducts } = require('../productCatalog');
 
 // POST /api/dashboard/delivered
 router.post('/delivered', async (req, res) => {
@@ -67,9 +68,7 @@ router.post('/new-orders', async (req, res) => {
 // POST /api/dashboard/low-stock
 router.post('/low-stock', async (req, res) => {
     try {
-        const db = getAdminDB();
-        const data = await db.collection('product').find({ Quantity: { $lte: 3 } }).toArray();
-        res.json(data);
+        res.json(await findProducts({ Quantity: { $lte: 3 } }, { includeDetails: true }));
     } catch (err) {
         console.error('Dashboard low stock error:', err);
         res.status(500).json({ msg: 'Server error' });

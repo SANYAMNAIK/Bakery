@@ -63,3 +63,19 @@ Visit the [storefront menu](http://localhost:2000/shop-sidebar) to browse the ca
 npm --prefix Admin run build
 npm --prefix User run build
 ```
+
+## Deploy to Vercel
+
+Import this repository as three Vercel projects using the root directories below.
+
+| Project root | Framework | Environment variables |
+| --- | --- | --- |
+| `server` | Express | `MONGO_URL`, `JWT_SECRET`, `CORS_ORIGINS` |
+| `User` | Create React App | `REACT_APP_API_URL` |
+| `Admin` | Create React App | `REACT_APP_API_URL` |
+
+Set the API project's `MONGO_URL` to your existing Atlas connection string and set a long, random `JWT_SECRET`. Configure Atlas network access for the deployed API. A successful request to `/api/user/shop/catalog` verifies the API can read the catalog.
+
+Set both frontends' `REACT_APP_API_URL` to the deployed API's HTTPS URL. Set the API's `CORS_ORIGINS` to the two frontend HTTPS origins separated by a comma. Redeploy after changing environment variables. Each frontend's `vercel.json` configures its build and supports direct links to React pages.
+
+Sign in with an existing admin account. For a new database, set `ADMIN_SEED_PASSWORD` and optionally `ADMIN_SEED_USERNAME` in your private local server environment, then run `npm --prefix server run seed` against that database. Product image uploads support files up to 3 MB.

@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { API_BASE_URL } from './apiUrl';
 const originalFetch = window.fetch.bind(window);
 
 window.fetch = (input, options = {}) => {

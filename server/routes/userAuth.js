@@ -12,8 +12,8 @@ const { generateToken } = require('../middleware/auth');
 
 // POST /api/user/login
 router.post('/login', [
-    body('username').notEmpty().withMessage('Username is required'),
-    body('password').notEmpty().withMessage('Password is required')
+    body('username').isString().notEmpty().withMessage('Username is required'),
+    body('password').isString().notEmpty().withMessage('Password is required')
 ], async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -47,9 +47,11 @@ router.post('/register', [
     body('fname').notEmpty().withMessage('Full name is required'),
     body('email').isEmail().withMessage('Must be a valid email'),
     body('phone').notEmpty().withMessage('Phone number is required'),
-    body('username').notEmpty().withMessage('Username is required'),
+    body('username').isString().notEmpty().withMessage('Username is required'),
     body('address').notEmpty().withMessage('Address is required'),
-    body('pass').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long')
+    body('pass').isString().isLength({ min: 6 })
+        .custom(value => Buffer.byteLength(value) <= 72)
+        .withMessage('Password must be at least 6 characters and at most 72 bytes')
 ], async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
