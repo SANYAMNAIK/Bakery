@@ -43,7 +43,10 @@ app.use('/api', async (req, res, next) => {
         await connectDB();
         next();
     } catch (error) {
-        console.error('Database connection failed:', error.name);
+        const errors = [...(error.reason?.servers?.values() ?? [])].map(server => server.error);
+        const codes = new Set([error, ...errors].flatMap(item => [item?.code, item?.cause?.code])
+            .filter(code => typeof code === 'number' || (typeof code === 'string' && /^[A-Z_]+$/.test(code))));
+        console.error('Database connection failed:', error.name, 'codes:', [...codes].join(',') || 'none');
         res.status(503).json({ msg: 'Database temporarily unavailable' });
     }
 });

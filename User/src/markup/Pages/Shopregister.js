@@ -1,32 +1,42 @@
 import { API_BASE_URL } from '../../apiUrl';
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useHistory } from 'react-router-dom';
 import Header from './../Layout/Header';
 import Footer from './../Layout/Footer';
 
 var bnr = require('./../../images/banner/bnr1.jpg');
 
-const Shopregister = ()=> {
+const Shopregister = () => {
+	const history = useHistory();
+	const [registrationError, setRegistrationError] = useState('');
+	const [isSubmitting, setIsSubmitting] = useState(false);
 
-	const url=`${API_BASE_URL}/api/user/register`;  //for customer registration
+	const handleonsubmit = async (event) => {
+		event.preventDefault();
+		if (isSubmitting) return;
+		const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+		values.username = values.username.trim();
+		setRegistrationError('');
+		setIsSubmitting(true);
 
-const handleonsubmit=async(e)=>{
-	e.preventDefault();
-	const formData=new FormData(e.target);
-	const objForm=Object.fromEntries(formData.entries());
-	JSON.stringify(objForm);
-	
-        const response = await fetch(url, {
-            method: "POST",
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(objForm),
-        });
-        const responseData = await response.json();
-       
-        alert(responseData.msg);
-   
-    
-}
+		try {
+			const response = await fetch(`${API_BASE_URL}/api/user/register`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(values),
+			});
+			if (response.ok) {
+				history.push('/shop-login', { registered: true });
+				return;
+			}
+			const data = await response.json().catch(() => null);
+			setRegistrationError(data?.errors?.[0]?.msg || data?.msg || 'Unable to create an account. Please try again.');
+		} catch {
+			setRegistrationError('Unable to reach the registration service. Please try again.');
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
 	return(
 		<>
 			
@@ -86,7 +96,10 @@ const handleonsubmit=async(e)=>{
 											</div>
 
 											<div className="text-left">
-												<button  type="submit" className="btn btnhover">CREATE</button>&nbsp;
+												{registrationError && <p className="text-danger" role="alert">{registrationError}</p>}
+												<button type="submit" className="btn btnhover" disabled={isSubmitting}>
+													{isSubmitting ? 'Creating account…' : 'Create account'}
+												</button>
 											</div>
 										</form>
 									</div>

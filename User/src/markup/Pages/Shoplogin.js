@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '../../apiUrl';
 import React, { useState } from 'react';
-import { Link, useHistory } from 'react-router-dom';
+import { Link, useHistory, useLocation } from 'react-router-dom';
 import Header from './../Layout/Header';
 import Footer from './../Layout/Footer';
 import { TabContent, TabPane, } from 'reactstrap';
@@ -10,41 +10,44 @@ var bnr = require('./../../images/banner/bnr3.jpg');
 
 
 const Shoplogin = () => {
-	const [response, setResponse] = useState("");
+	const [loginError, setLoginError] = useState("");
+	const [isSubmitting, setIsSubmitting] = useState(false);
 	const history = useHistory();
+	const location = useLocation();
 	const url = `${API_BASE_URL}/api/user/login`;
 
-	const handleOnSubmit = async (e) => {
-		e.preventDefault();
-		let form = e.target;
-		let formdata = new FormData(form);
-		let data = Object.fromEntries(formdata.entries());
-		JSON.stringify(data);
-		console.log("local entries", data.username);
-		const response = await fetch(url, {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json"
-			},
-			body: JSON.stringify(data),
-		})
-		const responseData = await response.json();
-
-		setResponse(responseData);
-
-		if (!responseData) {
-			alert("Invalid Username / Password...❌");
-		} else {
-			if (responseData.token) {
-				storeSessionToken(responseData.Username);
-				localStorage.setItem('token', responseData.token);
+	const handleOnSubmit = async (event) => {
+		event.preventDefault();
+		if (isSubmitting) return;
+		const values = new FormData(event.currentTarget);
+		const username = String(values.get("username") || "").trim();
+		const password = String(values.get("password") || "");
+		setLoginError("");
+		setIsSubmitting(true);
+		try {
+			const response = await fetch(url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ username, password }),
+			});
+			const data = await response.json().catch(() => null);
+			if (!response.ok) {
+				setLoginError(data?.errors?.[0]?.msg || data?.msg || "Unable to sign in. Please try again.");
+				return;
 			}
-			history.push('/');
+			if (!data?.token) {
+				setLoginError("Invalid username or password.");
+				return;
+			}
+			storeSessionToken(data.Username);
+			localStorage.setItem("token", data.token);
+			history.push("/");
+		} catch {
+			setLoginError("Unable to reach the sign-in service. Please try again.");
+		} finally {
+			setIsSubmitting(false);
 		}
-
-
-
-	}
+	};
 	const [activeTab, setActiveTab] = useState('1');
 	const toggle = tab => {
 		if (activeTab !== tab) setActiveTab(tab);
@@ -96,6 +99,7 @@ const Shoplogin = () => {
 												<form id="login" onSubmit={handleOnSubmit} className="tab-pane active col-12 p-a0">
 													<h3 className="m-b5">Login</h3>
 													<p>If you have an account with us, please log in.</p>
+												{location.state?.registered && <p role="status">Account created. Sign in to continue.</p>}
 													<div className="form-group">
 														<label >Username *</label>
 														<input type="text" name='username'
@@ -112,7 +116,10 @@ const Shoplogin = () => {
 													</div>
 													<div className="text-left">
 
-														<button type='submit' className="btn btnhover m-r5">Login</button>
+														{loginError && <p className="text-danger" role="alert">{loginError}</p>}
+														<button type="submit" className="btn btnhover m-r5" disabled={isSubmitting}>
+															{isSubmitting ? "Signing in?" : "Login"}
+														</button>
 
 
 														<Link to={"#"} data-toggle="tab" id="#forgot-password"
