@@ -11,6 +11,7 @@ function Login() {
     const [error2, seterror2] = useState("");
     const [loginError, setLoginError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const url = `${API_BASE_URL}/api/admin/login`;
 
     const handlesubmit = async (e) => {
@@ -40,12 +41,16 @@ function Login() {
                 },
                 body: JSON.stringify({ username, password }),
             });
-            const responseData = await response.json();
+            if (!response.ok && response.status !== 401) {
+                setLoginError("The admin server couldn't complete sign-in. Please try again.");
+                return;
+            }
 
-            if (response.ok && responseData && responseData.length > 0) {
-                const user = responseData[0];
+            if (response.ok) {
+                const responseData = await response.json();
+                const user = responseData?.[0];
 
-                if (user.token) {
+                if (user?.token) {
                     storeSessionToken(user.Username);
                     localStorage.setItem('token', user.token);
                     navigate('/dashboard');
@@ -87,17 +92,30 @@ function Login() {
                                                         name="username"
                                                         className="form-control"
                                                         placeholder="Username"
+                                                        autoComplete="username"
                                                         autoFocus
                                                     />
                                                     <p style={{ color: "red" }}>{error1}</p>
                                                 </div>
                                                 <div className="mb-3">
-                                                    <input
-                                                        type="password"
-                                                        name="password"
-                                                        className="form-control"
-                                                        placeholder="Password"
-                                                    />
+                                                    <div className="input-group">
+                                                        <input
+                                                            id="admin-password"
+                                                            type={showPassword ? "text" : "password"}
+                                                            name="password"
+                                                            className="form-control"
+                                                            placeholder="Password"
+                                                            autoComplete="current-password"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline-secondary"
+                                                            aria-controls="admin-password"
+                                                            onClick={() => setShowPassword(value => !value)}
+                                                        >
+                                                            {showPassword ? "Hide password" : "Show password"}
+                                                        </button>
+                                                    </div>
                                                     <p style={{ color: "red" }}>{error2}</p>
                                                 </div>
                                                 {loginError && <p style={{ color: "red" }}>{loginError}</p>}

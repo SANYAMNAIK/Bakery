@@ -3,10 +3,10 @@ import { Link, useHistory } from 'react-router-dom';
 import Header from './../Layout/Header';
 import Footer from './../Layout/Footer';
 import { getSessionToken } from './Auth';
+import { fetchShopCatalog } from './shopCatalog';
 
 var img = require('./../../images/banner/bnr3.jpg');
 const CART_LIST_URL = "http://localhost:5000/api/user/shop/cart/list";
-const PRODUCTS_URL = "http://localhost:5000/api/user/shop/products";
 const CART_REMOVE_URL = "http://localhost:5000/api/user/shop/cart/remove";
 const PLACE_ORDER_URL = "http://localhost:5000/api/user/orders/place";
 
@@ -16,17 +16,6 @@ function Shopcart() {
 	const [quantities, setQuantities] = useState({});
 	const sessiontoken = getSessionToken();
 	const [cart, setcart] = useState([]);
-
-	const productrendrer = useCallback(async () => {
-		const response = await fetch(PRODUCTS_URL, {
-			method: "POST",
-			headers: { 'Content-Type': 'application/json' },
-
-		});
-		const responseData = await response.json();
-		setResponse(responseData);
-	}, []);
-
 
 	const addtocartverify = useCallback(async () => {
 		const token = localStorage.getItem('token');
@@ -52,9 +41,15 @@ function Shopcart() {
 	}, [sessiontoken]);
 
 	useEffect(() => {
-		productrendrer();
+		const controller = new AbortController();
+		fetchShopCatalog(controller.signal)
+			.then(setResponse)
+			.catch(() => {
+				if (!controller.signal.aborted) setResponse([]);
+			});
 		addtocartverify();
-	}, [productrendrer, addtocartverify]);
+		return () => controller.abort();
+	}, [addtocartverify]);
 
 	const deletecartitem = async (pid) => {
 		const token = localStorage.getItem('token');
@@ -168,7 +163,7 @@ function Shopcart() {
 												{response ? (cartProducts.length > 0 ? cartProducts.map((product) => (
 													<tr key={product._id} className="alert">
 														<td className="product-item-img">
-															<img src={product.PImage} alt={product.Pname} />
+													<img src={product.PImage || undefined} alt={product.Pname} loading="lazy" decoding="async" />
 														</td>
 														<td className="product-item-name">{product.Pname}</td>
 														<td className="product-item-price">{product.Price}</td>

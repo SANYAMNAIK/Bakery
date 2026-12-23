@@ -3,45 +3,39 @@ import { Link } from 'react-router-dom';
 import Header from './../Layout/Header';
 import Footer from './../Layout/Footer';
 import { getSessionToken } from './Auth';
+import { fetchShopCatalog } from './shopCatalog';
 
 var bnr = require('./../../images/banner/bnr3.jpg');
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 function Shopsidebar() {
-	const [response, setResponse] = useState(null);
+	const [products, setProducts] = useState([]);
 	const [category, setcategory] = useState(null);
 	const [cart, setcart] = useState([]);
 	const [selectedCategory, setSelectedCategory] = useState('all');
-	const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+	const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 	const [addingProductId, setAddingProductId] = useState('');
 	const [productError, setProductError] = useState('');
 	const sessiontoken = getSessionToken();
 
-	const url = `${API_BASE_URL}/api/user/shop/products`;
 	const url2 = `${API_BASE_URL}/api/user/shop/categories`;
 	const url3 = `${API_BASE_URL}/api/user/shop/cart/add`;
-	const url4 = `${API_BASE_URL}/api/user/shop/filter`;
 	const url5 = `${API_BASE_URL}/api/user/shop/cart/list`;
 
-	const productrendrer = useCallback(async () => {
-		setIsLoadingProducts(true);
-		setProductError('');
-
-		try {
-			const response = await fetch(url, {
-				method: "POST",
-				headers: { 'Content-Type': 'application/json' },
+	useEffect(() => {
+		const controller = new AbortController();
+		fetchShopCatalog(controller.signal)
+			.then(setProducts)
+			.catch(() => {
+				if (!controller.signal.aborted) {
+					setProductError('Unable to load products. Please refresh or check the server.');
+				}
+			})
+			.finally(() => {
+				if (!controller.signal.aborted) setIsLoadingProducts(false);
 			});
-			const responseData = await response.json();
-			setResponse(Array.isArray(responseData) ? responseData : []);
-			setSelectedCategory('all');
-		} catch (err) {
-			setResponse([]);
-			setProductError('Unable to load products. Please refresh or check the server.');
-		} finally {
-			setIsLoadingProducts(false);
-		}
-	}, [url]);
+		return () => controller.abort();
+	}, []);
 
 	const categoryrendrer = useCallback(async () => {
 		try {
@@ -81,30 +75,8 @@ function Shopsidebar() {
 
 	useEffect(() => {
 		categoryrendrer();
-		productrendrer();
 		addtocartverify();
-	}, [categoryrendrer, productrendrer, addtocartverify]);
-
-	const handleCategoryChange = async (cat) => {
-		setIsLoadingProducts(true);
-		setProductError('');
-
-		try {
-			const response = await fetch(url4, {
-				method: "POST",
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ cid: cat })
-			});
-			const responseData = await response.json();
-			setResponse(Array.isArray(responseData) ? responseData : []);
-			setSelectedCategory(cat);
-		} catch (err) {
-			setResponse([]);
-			setProductError('Unable to load this category. Please try again.');
-		} finally {
-			setIsLoadingProducts(false);
-		}
-	};
+	}, [categoryrendrer, addtocartverify]);
 
 	const addtocart = async (cartitem) => {
 		if (!sessiontoken || !localStorage.getItem('token')) {
@@ -156,15 +128,18 @@ function Shopsidebar() {
 			return <div className="col-12 shop-products-state text-danger">{productError}</div>;
 		}
 
-		if (!response || response.length === 0) {
+		const visibleProducts = selectedCategory === 'all'
+			? products
+			: products.filter(product => product.Categoryid === selectedCategory);
+		if (visibleProducts.length === 0) {
 			return <div className="col-12 shop-products-state">No Products Found</div>;
 		}
 
-		return response.map((product, index) => (
+		return visibleProducts.map((product, index) => (
 			<div key={product._id || index} className="col-xl-4 col-lg-6 col-md-12 col-sm-6 m-b30">
 				<div className="item-box shop-item style2">
 					<div className="item-img">
-						<img src={product.PImage} alt={product.Pname} />
+						<img src={product.PImage || undefined} alt={product.Pname} loading="lazy" decoding="async" />
 					</div>
 					<div className="item-info text-center">
 						<h4 className="item-title"><Link to={'/shop-product-details'}>{product.Pname}</Link></h4>
@@ -235,7 +210,7 @@ function Shopsidebar() {
 																<button
 																	type="button"
 																	className={selectedCategory === 'all' ? 'shop-category-btn active' : 'shop-category-btn'}
-																	onClick={productrendrer}
+													onClick={() => setSelectedCategory('all')}
 																>
 																	All Products
 																</button>
@@ -246,7 +221,7 @@ function Shopsidebar() {
 																		<button
 																			type="button"
 																			className={selectedCategory === categoryItem.Cid ? 'shop-category-btn active' : 'shop-category-btn'}
-																			onClick={() => handleCategoryChange(categoryItem.Cid)}
+														onClick={() => setSelectedCategory(categoryItem.Cid)}
 																		>
 																			{categoryItem.Cname}
 																		</button>
