@@ -43,7 +43,7 @@ class Markup extends Component {
 
 	render() {
 		return (
-			<BrowserRouter basename='/react'>
+			<BrowserRouter>
 				<Switch>
 					<Route path='/' exact component={Index1} />
 

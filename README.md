@@ -55,7 +55,7 @@ npm --prefix Admin start
 npm --prefix User start
 ```
 
-Visit the [storefront menu](http://localhost:2000/shop-sidebar) to browse the catalog. Use the [admin sign-in](http://localhost:3000/login) page with an existing admin account stored in `Bakery_Admin.User`.
+Start on the [Bakery home page](http://localhost:2000/) and choose **Menu** to browse the catalog. Use the [admin sign-in](http://localhost:3000/login) page with an existing admin account stored in `Bakery_Admin.User`.
 
 ## Build the frontends
 

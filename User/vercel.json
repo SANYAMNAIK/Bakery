@@ -3,6 +3,18 @@
   "framework": "create-react-app",
   "buildCommand": "CI=false npm run build",
   "outputDirectory": "build",
+  "redirects": [
+    {
+      "source": "/react",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/react/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
